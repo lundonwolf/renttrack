@@ -1,0 +1,17 @@
+Date,Type,Provider,Account,Usage,Unit,Cost,Notes
+2024-01-15,ELECTRIC,Pacific Power,12345,850,kWh,125.50,January bill
+2024-02-15,ELECTRIC,Pacific Power,12345,920,kWh,138.75,February bill
+2024-03-15,ELECTRIC,Pacific Power,12345,780,kWh,115.20,March bill - lower usage
+2024-04-15,ELECTRIC,Pacific Power,12345,805,kWh,122.00,April bill
+2024-01-20,GAS,NW Natural,67890,45,therms,68.20,January heating
+2024-02-20,GAS,NW Natural,67890,52,therms,78.50,February heating - cold month
+2024-03-20,GAS,NW Natural,67890,38,therms,59.40,March heating
+2024-04-20,GAS,NW Natural,67890,25,therms,42.30,April heating - warming up
+2024-01-10,WATER_SEWER,City Water,11111,3500,gallons,45.80,January water
+2024-02-10,WATER_SEWER,City Water,11111,3200,gallons,42.50,February water
+2024-03-10,WATER_SEWER,City Water,11111,3800,gallons,48.90,March water
+2024-04-10,WATER_SEWER,City Water,11111,3400,gallons,44.20,April water
+2024-01-05,GARBAGE,Waste Management,99999,,service,35.00,Monthly service
+2024-02-05,GARBAGE,Waste Management,99999,,service,35.00,Monthly service
+2024-03-05,GARBAGE,Waste Management,99999,,service,35.00,Monthly service
+2024-04-05,GARBAGE,Waste Management,99999,,service,35.00,Monthly service

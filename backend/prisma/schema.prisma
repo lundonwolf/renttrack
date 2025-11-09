@@ -1,0 +1,145 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model for authentication (landlord/admin)
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+// Renter model for tracking tenants/housemates
+model Renter {
+  id          String    @id @default(uuid())
+  name        String
+  phone       String?
+  monthlyRent Decimal   @db.Decimal(10, 2)
+  notes       String?   @db.Text
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  // Relations
+  payments    Payment[]
+
+  @@map("renters")
+}
+
+// Payment model for tracking rent payments
+model Payment {
+  id        String        @id @default(uuid())
+  renterId  String
+  amount    Decimal       @db.Decimal(10, 2)
+  date      DateTime      @default(now())
+  month     Int           // 1-12
+  year      Int
+  status    PaymentStatus @default(PENDING)
+  notes     String?       @db.Text
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  
+  // Relations
+  renter    Renter        @relation(fields: [renterId], references: [id], onDelete: Cascade)
+
+  @@index([renterId])
+  @@index([month, year])
+  @@index([status])
+  @@map("payments")
+}
+
+// Enum for payment status
+enum PaymentStatus {
+  PENDING
+  PARTIAL
+  PAID
+  OVERDUE
+}
+
+// Utility model for tracking utility bills and usage
+model Utility {
+  id              String       @id @default(uuid())
+  type            UtilityType
+  provider        String?      // e.g., "PG&E", "City Water", etc.
+  accountNumber   String?
+  billingPeriodStart DateTime
+  billingPeriodEnd   DateTime
+  usage           Decimal?     @db.Decimal(12, 2) // Usage amount (kWh, CCF, gallons, etc.)
+  usageUnit       String?      // "kWh", "CCF", "gallons", "therms", etc.
+  cost            Decimal      @db.Decimal(10, 2)
+  notes           String?      @db.Text
+  rawData         String?      @db.Text // Store extracted text from PDF/CSV
+  aiAnalysis      String?      @db.Text // Store AI insights
+  fileName        String?      // Original uploaded file name
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([type])
+  @@index([billingPeriodStart, billingPeriodEnd])
+  @@map("utilities")
+}
+
+// Enum for utility types
+enum UtilityType {
+  ELECTRIC
+  GAS
+  WATER_SEWER
+  GARBAGE
+}
+
+// Settings model for application configuration
+model Settings {
+  id        String   @id @default(uuid())
+  key       String   @unique // Unique setting key
+  value     String   @db.Text // JSON string for complex values
+  category  String   // "llm", "theme", "currency", "general", "backup"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+  @@map("settings")
+}
+
+// Backup model for tracking database backups
+model Backup {
+  id          String       @id @default(uuid())
+  type        BackupType   // DATABASE or SETTINGS
+  fileName    String       // Backup file name
+  filePath    String       // Path to backup file
+  size        Int          // File size in bytes
+  status      BackupStatus @default(PENDING)
+  errorMessage String?     @db.Text
+  createdAt   DateTime     @default(now())
+  completedAt DateTime?
+
+  @@index([type])
+  @@index([status])
+  @@map("backups")
+}
+
+// Enum for backup types
+enum BackupType {
+  DATABASE
+  SETTINGS
+}
+
+// Enum for backup status
+enum BackupStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
